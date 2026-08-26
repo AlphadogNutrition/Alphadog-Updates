@@ -4,9 +4,9 @@ Stand: 2026-08-26
 
 ## Aktuelle Version
 
-Letzte gebaute Version im Chat: **v3.11.49**
+Letzte gebaute Version im Chat: **v3.11.50**
 
-Datei: `Alphadog_Manager_v3.11.49_OHNE_INTEGRATIONEN.zip`
+Datei: `Alphadog_Manager_v3.11.50_AUTO_DISPLAY.zip`
 
 ## Update-System
 
@@ -20,7 +20,7 @@ Datei: `Alphadog_Manager_v3.11.49_OHNE_INTEGRATIONEN.zip`
 - die App kann ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und anschließend aktualisieren
 - Release soll ZIP + passende `.sha256` enthalten
 - keine Secrets/Kundendaten im Repository speichern
-- die Updateprüfung wählt ausdrücklich die numerisch neueste passende stabile Version; Nutzer können mehrere ausgelassene Versionen direkt überspringen, z. B. v3.11.45 -> v3.11.49
+- die Updateprüfung wählt ausdrücklich die numerisch neueste passende stabile Version; Nutzer können mehrere ausgelassene Versionen direkt überspringen
 - Einschränkung: Wenn der PC ausgeschaltet ist oder kein Windows-Benutzer angemeldet ist, kann keine sichtbare Benachrichtigung erscheinen. Beim nächsten Login/Start wird wieder geprüft.
 
 ### Automatische GitHub-Veröffentlichung
@@ -29,14 +29,14 @@ Im öffentlichen Update-Repository ist die automatische Release-Infrastruktur vo
 
 - `.github/workflows/release-verify.yml` prüft veröffentlichte Releases automatisch auf ZIP, passende `.zip.sha256`, korrekte Prüfsumme, ZIP-Integrität und erwartete Alphadog-Dateien.
 - `AUTO_RELEASE_SETUP.md` beschreibt die sichere Zwei-Repository-Struktur.
-- `PRIVATE_REPO_RELEASE_WORKFLOW.yml` ist die fertige Workflow-Vorlage für das private Quellcode-Repository.
+- `PRIVATE_REPO_RELEASE_WORKFLOW.yml` ist die Workflow-Vorlage für das private Quellcode-Repository.
 
 Zielarchitektur:
 
 - privat: `AlphadogNutrition/Alphadog-Manager` mit Quellcode und automatischem Build
 - öffentlich: `AlphadogNutrition/Alphadog-Updates` nur für fertige Releases, Changelog und Projektstand
 
-Einmalig noch erforderlich: privates Repository `Alphadog-Manager` erstellen, ChatGPT/GitHub-App dafür freigeben und dort das Action-Secret `UPDATE_REPO_TOKEN` setzen. Danach kann der vorbereitete Workflow Tags wie `v3.11.50` automatisch bauen, hashen und als stabilen Release in `Alphadog-Updates` veröffentlichen.
+Einmalig noch erforderlich: privates Repository `Alphadog-Manager` erstellen, ChatGPT/GitHub-App dafür freigeben und dort das Action-Secret `UPDATE_REPO_TOKEN` setzen.
 
 ## Backup
 
@@ -73,17 +73,7 @@ Unter Einstellungen gibt es direkte Buttons zum Öffnen der Belegordner.
 
 ## PDF-/E-Mail-Design
 
-Einheitliches Alphadog-Nutrition-Layout für:
-
-- Rechnungen
-- Gutschriften
-- Lieferscheine
-- Shopify-Auszahlungsabrechnungen
-- eBay-Auszahlungsabrechnungen
-- TEMU-bezogene Rechnungen/Gutschriften
-- Finanzberichte
-- Buchhaltungs-Auswertungen
-- relevante ausgehende E-Mails
+Einheitliches Alphadog-Nutrition-Layout für Rechnungen, Gutschriften, Lieferscheine, Shopify-/eBay-Auszahlungsabrechnungen, TEMU-bezogene Belege, Finanzberichte, Buchhaltungs-Auswertungen und relevante E-Mails.
 
 Designregeln:
 
@@ -94,23 +84,9 @@ Designregeln:
 - Header, Adressblock, Tabellen und Footer an denselben Außenkanten
 - §19-UStG-Hinweis auf jeder relevanten PDF-Seite
 
-§19-Hinweis:
-
-`Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG. Es wird keine Umsatzsteuer ausgewiesen.`
-
 ## FiBu
 
-FiBu enthält u. a.:
-
-- Rechnungen
-- Gutschriften / Storno
-- Auszahlungen
-- Finanzberichte
-- Betrag-Spalten bei Rechnungen/Gutschriften/Auszahlungen
-- eBay- und Shopify-Auszahlungsbelege
-- Finanzberichte / Auszahlungsabgleich
-
-Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen oben bündig beginnen; Scrollbar nur wenn nötig.
+FiBu enthält u. a. Rechnungen, Gutschriften/Storno, Auszahlungen, Finanzberichte, Betrag-Spalten und eBay-/Shopify-Auszahlungsbelege. Kurze Listen sollen oben bündig beginnen; Scrollbar nur wenn nötig.
 
 ## eBay
 
@@ -128,17 +104,19 @@ Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen ob
 
 ## GLS
 
-- Einstellungen enthalten Developer-Portal-Daten: App ID / API Key bzw. Client ID / Secret / Contact-ID / OAuth2 / ShipIT
-- neuer bevorzugter Flow: OAuth2 Client Credentials -> GLS ShipIT -> PDF-Label -> Tracking -> Shopify
+- Developer-Portal-Daten: App ID / API Key bzw. Client ID / Secret / Contact-ID / OAuth2 / ShipIT
+- bevorzugter Flow: OAuth2 Client Credentials -> GLS ShipIT -> PDF-Label -> Tracking -> Shopify
 - alte WebAPI bleibt als Fallback
 - Versandlabel selbst bleibt im GLS-Originalformat
 
 ## Navigation / UI
 
-- Standardanzeigeprofil WQHD 2560x1440
+- Anzeigeprofil-Reihenfolge: **Automatisch**, **Full HD (1920×1080)**, **WQHD (2560×1440)**
+- „Automatisch“ ist der Standard für neue/ungültige Einstellungen
+- Automatik erkennt den aktuell verwendeten Monitor und passt das App-Fenster an dessen tatsächliche verfügbare Arbeitsfläche an
+- feste Full-HD-/WQHD-Zielgrößen bleiben auswählbar und werden auf kleineren Monitoren sicher begrenzt
 - Sidebar gruppiert in normale Bereiche, FINANZEN und SYSTEM
-- Reiter „Sicherung“ wurde aus der Sidebar entfernt; Backup bleibt in Einstellungen
-- Reiter „Integrationen“ wurde aus der Sidebar entfernt; Integrations-/API-Einstellungen bleiben in Einstellungen
+- Reiter „Sicherung“ und „Integrationen“ wurden aus der Sidebar entfernt; Funktionen bleiben unter Einstellungen erreichbar
 - Reiter können vorgewärmt werden; FiBu/Ausgaben-Cache wurde früher in den Warmstart verschoben
 - `STARTEN.pyw` startet die App direkt, zeigt aber bei einem gefundenen GitHub-Update vorher eine kompakte Update-Meldung
 
@@ -148,9 +126,9 @@ Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen ob
 - wöchentliche Backup-Auswahl mit Wochentag + Uhrzeit
 - „Nächstes Backup“-Anzeige
 - privates Repository `Alphadog-Manager` einmalig erstellen und Release-Workflow aktivieren
-- v3.11.49 als GitHub Release mit ZIP + `.sha256` veröffentlichen
+- v3.11.50 als GitHub Release mit ZIP + `.sha256` veröffentlichen
 - künftig PROJECT_STATE.md + CHANGELOG.md nach wichtigen Änderungen aktualisieren
 
 ## Wichtiger Arbeitsgrundsatz
 
-Diese Datei ist die kompakte technische Übergabe. Sie ersetzt nicht den kompletten Chat, sondern enthält nur relevante Projektinformationen. Keine Secrets, Tokens, Passwörter, Kundendaten oder personenbezogenen Inhalte hier speichern.
+Diese Datei ist die kompakte technische Übergabe. Keine Secrets, Tokens, Passwörter, Kundendaten oder personenbezogenen Inhalte hier speichern.
