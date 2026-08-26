@@ -4,9 +4,9 @@ Stand: 2026-08-26
 
 ## Aktuelle Version
 
-Letzte gebaute Version im Chat: **v3.11.48**
+Letzte gebaute Version im Chat: **v3.11.49**
 
-Datei: `Alphadog_Manager_v3.11.48_UPDATE_MELDUNGEN.zip`
+Datei: `Alphadog_Manager_v3.11.49_OHNE_INTEGRATIONEN.zip`
 
 ## Update-System
 
@@ -20,6 +20,7 @@ Datei: `Alphadog_Manager_v3.11.48_UPDATE_MELDUNGEN.zip`
 - die App kann ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und anschließend aktualisieren
 - Release soll ZIP + passende `.sha256` enthalten
 - keine Secrets/Kundendaten im Repository speichern
+- die Updateprüfung wählt ausdrücklich die numerisch neueste passende stabile Version; Nutzer können mehrere ausgelassene Versionen direkt überspringen, z. B. v3.11.45 -> v3.11.49
 - Einschränkung: Wenn der PC ausgeschaltet ist oder kein Windows-Benutzer angemeldet ist, kann keine sichtbare Benachrichtigung erscheinen. Beim nächsten Login/Start wird wieder geprüft.
 
 ## Backup
@@ -122,6 +123,7 @@ Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen ob
 - Standardanzeigeprofil WQHD 2560x1440
 - Sidebar gruppiert in normale Bereiche, FINANZEN und SYSTEM
 - Reiter „Sicherung“ wurde aus der Sidebar entfernt; Backup bleibt in Einstellungen
+- Reiter „Integrationen“ wurde aus der Sidebar entfernt; Integrations-/API-Einstellungen bleiben in Einstellungen
 - Reiter können vorgewärmt werden; FiBu/Ausgaben-Cache wurde früher in den Warmstart verschoben
 - `STARTEN.pyw` startet die App direkt, zeigt aber bei einem gefundenen GitHub-Update vorher eine kompakte Update-Meldung
 
@@ -130,7 +132,7 @@ Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen ob
 - Backup-Uhrzeit für tägliche Backups ergänzen
 - wöchentliche Backup-Auswahl mit Wochentag + Uhrzeit
 - „Nächstes Backup“-Anzeige
-- v3.11.48 als GitHub Release mit ZIP + `.sha256` veröffentlichen
+- v3.11.49 als GitHub Release mit ZIP + `.sha256` veröffentlichen
 - künftig PROJECT_STATE.md + CHANGELOG.md nach wichtigen Änderungen aktualisieren
 
 ## Wichtiger Arbeitsgrundsatz
