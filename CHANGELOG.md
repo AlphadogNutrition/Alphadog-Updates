@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.11.52
+- Alphadog AI Blog Writer erzeugt und veröffentlicht den Blog-Inhalt jetzt als vollständiges responsives HTML im neuen ALPHADOG-Premium-Blog-Design
+- das vom Benutzer gelieferte Hero-/Karten-Design wurde als allgemeine Blog-Vorlage übernommen: dunkler Premium-Hero, Gold-/Orange-Akzente, Produktbild, CTA, Fakten-/Benefit-Karten und mobile Breakpoints
+- produktspezifische Angaben wie „Kaninchenohren“ oder „10 % günstiger“ werden nicht hart codiert, sondern dynamisch passend zum Blogthema/Produkt befüllt
+- zusätzlicher Button „HTML kopieren“ im Blog Writer
+- SEO-Titel und Meta Description werden getrennt vom Artikel-HTML als Shopify-SEO-Metafelder gepflegt
+- SEO-Titel wird auf maximal 60 Zeichen und Meta Description auf maximal 155 Zeichen sauber an Wortgrenzen gekürzt; Hauptkeyword wird wenn sinnvoll integriert
+- kein zusätzliches H1 im generierten Artikelkörper, damit der Shopify-Artikeltitel das einzelne Seiten-H1 bleiben kann
+- Bild-ALT-Texte und interne Produktlinks werden für Blog-HTML sauber gesetzt
+- E-Mail-Fehler „name 's' is not defined“ im Postfachzugriff behoben
+
 ## v3.11.51
 - echtes Alphadog-Nutrition-Logo ersetzt das bisherige Pfoten-Appsymbol in App-Fenstern, Tray/Taskleiste und relevanten App-Bereichen
 - Windows-Shortcut-Icon wird aus dem Alphadog-Nutrition-Logo erzeugt; zusätzlich gibt es `Alphadog Manager starten.lnk` direkt im Programmordner
