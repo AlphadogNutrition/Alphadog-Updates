@@ -4,17 +4,23 @@ Stand: 2026-08-26
 
 ## Aktuelle Version
 
-Letzte gebaute Version im Chat: **v3.11.47**
+Letzte gebaute Version im Chat: **v3.11.48**
 
-Datei: `Alphadog_Manager_v3.11.47_OHNE_SICHERUNG_REITER.zip`
+Datei: `Alphadog_Manager_v3.11.48_UPDATE_MELDUNGEN.zip`
 
 ## Update-System
 
 - GitHub-Repository: `AlphadogNutrition/Alphadog-Updates`
-- Ziel: künftige Releases über GitHub Releases verteilen
-- App kann nach Updates suchen, ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und dann aktualisieren
+- stabile GitHub-Releases sind die Standardquelle der App
+- Launcher prüft beim Start kurz auf neue stabile Releases und meldet Updates vor dem App-Start
+- zusätzlicher `UPDATE_CHECKER.pyw` läuft im Windows-Autostart und prüft stündlich, auch wenn die Haupt-App geschlossen ist
+- Benachrichtigungen werden pro Windows-Benutzer wiederholt; Standard-Erinnerung 6 Stunden
+- All-Users-Autostart wird best-effort versucht; ohne erhöhte Rechte bleibt der aktuelle Windows-Benutzer sicher eingerichtet
+- Desktop-/Startmenü-Verknüpfungen laufen über `STARTEN.pyw`, damit Update-Hinweise nicht umgangen werden
+- die App kann ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und anschließend aktualisieren
 - Release soll ZIP + passende `.sha256` enthalten
-- Kein Speichern von Secrets/Kundendaten im Repository
+- keine Secrets/Kundendaten im Repository speichern
+- Einschränkung: Wenn der PC ausgeschaltet ist oder kein Windows-Benutzer angemeldet ist, kann keine sichtbare Benachrichtigung erscheinen. Beim nächsten Login/Start wird wieder geprüft.
 
 ## Backup
 
@@ -117,14 +123,14 @@ Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen ob
 - Sidebar gruppiert in normale Bereiche, FINANZEN und SYSTEM
 - Reiter „Sicherung“ wurde aus der Sidebar entfernt; Backup bleibt in Einstellungen
 - Reiter können vorgewärmt werden; FiBu/Ausgaben-Cache wurde früher in den Warmstart verschoben
-- Direktstart: `STARTEN.pyw` soll ohne Zwischen-Launcher direkt die App öffnen
+- `STARTEN.pyw` startet die App direkt, zeigt aber bei einem gefundenen GitHub-Update vorher eine kompakte Update-Meldung
 
 ## Bekannte / gewünschte nächste Punkte
 
 - Backup-Uhrzeit für tägliche Backups ergänzen
 - wöchentliche Backup-Auswahl mit Wochentag + Uhrzeit
 - „Nächstes Backup“-Anzeige
-- ersten echten GitHub Release veröffentlichen und Update-Erkennung testen
+- v3.11.48 als GitHub Release mit ZIP + `.sha256` veröffentlichen
 - künftig PROJECT_STATE.md + CHANGELOG.md nach wichtigen Änderungen aktualisieren
 
 ## Wichtiger Arbeitsgrundsatz
