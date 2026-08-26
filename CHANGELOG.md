@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.11.48
+- Launcher prüft beim Start kurz GitHub auf neue stabile Releases und meldet verfügbare Updates vor dem App-Start
+- neuer `UPDATE_CHECKER.pyw` überwacht GitHub auch bei geschlossener Haupt-App, solange Windows läuft und der Benutzer angemeldet ist
+- Update-Watcher wird beim Installieren/Aktualisieren in den Windows-Autostart eingetragen; All-Users-Autostart wird zusätzlich best-effort versucht
+- Desktop- und Startmenü-Verknüpfungen starten nun über `STARTEN.pyw`, damit Update-Hinweise nicht umgangen werden
+- GitHub-Updatequelle standardmäßig auf `AlphadogNutrition/Alphadog-Updates` gesetzt
+- Einstellungen um Hintergrund-Update-Meldungen und Erinnerungsintervall erweitert
+- Launcher/Watcher können eine sofortige sichtbare Update-Prüfung beim nächsten App-Start anfordern
+
 ## v3.11.47
 - Sidebar-Reiter „Sicherung“ entfernt; Backup bleibt unter Einstellungen
 - Grundlage für GitHub-Update-Repository vorbereitet
