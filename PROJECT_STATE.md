@@ -1,0 +1,132 @@
+# Alphadog Manager – Projektstand
+
+Stand: 2026-08-26
+
+## Aktuelle Version
+
+Letzte gebaute Version im Chat: **v3.11.47**
+
+Datei: `Alphadog_Manager_v3.11.47_OHNE_SICHERUNG_REITER.zip`
+
+## Update-System
+
+- GitHub-Repository: `AlphadogNutrition/Alphadog-Updates`
+- Ziel: künftige Releases über GitHub Releases verteilen
+- App kann nach Updates suchen, ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und dann aktualisieren
+- Release soll ZIP + passende `.sha256` enthalten
+- Kein Speichern von Secrets/Kundendaten im Repository
+
+## Backup
+
+Unter Einstellungen existiert ein Backup-Bereich mit:
+
+- automatische Backups
+- Rhythmus 3h / 6h / 12h / täglich / wöchentlich
+- Backup beim Beenden
+- Backup vor App-Update
+- Aufbewahrungsanzahl
+- zusätzlicher sicherer Speicherort (z. B. OneDrive/NAS/USB)
+- Backup jetzt erstellen
+- Backup wiederherstellen
+- Backup-Ordner öffnen
+
+Empfohlener nächster Ausbau: feste Uhrzeit für tägliche Backups, Wochentag + Uhrzeit für wöchentliche Backups und Anzeige „Nächstes Backup“.
+
+## Dokumentenarchiv
+
+Dokumente werden automatisch in Jahr-/Monat-Struktur archiviert, z. B.:
+
+- Rechnungen/YYYY/MM_Monat
+- Gutschriften/YYYY/MM_Monat
+- Auszahlungen/Shopify/YYYY/MM_Monat
+- Auszahlungen/eBay/YYYY/MM_Monat
+- Lieferscheine/YYYY/MM_Monat
+- Picklisten/YYYY/MM_Monat
+- Versandlabels/<Carrier>/YYYY/MM_Monat
+- Finanzberichte/YYYY/MM_Monat
+- Eingangsrechnungen/YYYY/MM_Monat
+- Belegquellen/Shopify bzw. eBay
+
+Unter Einstellungen gibt es direkte Buttons zum Öffnen der Belegordner.
+
+## PDF-/E-Mail-Design
+
+Einheitliches Alphadog-Nutrition-Layout für:
+
+- Rechnungen
+- Gutschriften
+- Lieferscheine
+- Shopify-Auszahlungsabrechnungen
+- eBay-Auszahlungsabrechnungen
+- TEMU-bezogene Rechnungen/Gutschriften
+- Finanzberichte
+- Buchhaltungs-Auswertungen
+- relevante ausgehende E-Mails
+
+Designregeln:
+
+- goldenes Alphadog-Nutrition-Logo
+- Firmendaten + USt-IdNr. oben links
+- Titel/Belegdaten rechts
+- gleiches A4-Raster: 16 mm links/rechts, 178 mm nutzbare Breite
+- Header, Adressblock, Tabellen und Footer an denselben Außenkanten
+- §19-UStG-Hinweis auf jeder relevanten PDF-Seite
+
+§19-Hinweis:
+
+`Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG. Es wird keine Umsatzsteuer ausgewiesen.`
+
+## FiBu
+
+FiBu enthält u. a.:
+
+- Rechnungen
+- Gutschriften / Storno
+- Auszahlungen
+- Finanzberichte
+- Betrag-Spalten bei Rechnungen/Gutschriften/Auszahlungen
+- eBay- und Shopify-Auszahlungsbelege
+- Finanzberichte / Auszahlungsabgleich
+
+Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen oben bündig beginnen; Scrollbar nur wenn nötig.
+
+## eBay
+
+- Production-Key-Management-Endpunkt auf `apiz.ebay.com` korrigiert
+- Application Access Token über client_credentials vorgesehen
+- eBay-Auszahlungsabrechnungen mit zugehörigen Transaktionen/Kundendaten
+- Quelldaten lokal verschlüsselt und Hash/Protokollierung vorgesehen
+
+## Shopify
+
+- Produkte werden lokal in SQLite gespiegelt
+- Bilder werden begrenzt parallel geladen und gecacht
+- Produktansicht soll primär aus lokalem Cache öffnen
+- Shopify-Auszahlungsabrechnungen werden automatisch erzeugt/archiviert
+
+## GLS
+
+- Einstellungen enthalten Developer-Portal-Daten: App ID / API Key bzw. Client ID / Secret / Contact-ID / OAuth2 / ShipIT
+- neuer bevorzugter Flow: OAuth2 Client Credentials -> GLS ShipIT -> PDF-Label -> Tracking -> Shopify
+- alte WebAPI bleibt als Fallback
+- Versandlabel selbst bleibt im GLS-Originalformat
+
+## Navigation / UI
+
+- Standardanzeigeprofil WQHD 2560x1440
+- Sidebar gruppiert in normale Bereiche, FINANZEN und SYSTEM
+- Reiter „Sicherung“ wurde aus der Sidebar entfernt; Backup bleibt in Einstellungen
+- Reiter können vorgewärmt werden; FiBu/Ausgaben-Cache wurde früher in den Warmstart verschoben
+- Direktstart: `STARTEN.pyw` soll ohne Zwischen-Launcher direkt die App öffnen
+
+## Bekannte / gewünschte nächste Punkte
+
+- Backup-Uhrzeit für tägliche Backups ergänzen
+- wöchentliche Backup-Auswahl mit Wochentag + Uhrzeit
+- „Nächstes Backup“-Anzeige
+- ersten echten GitHub Release veröffentlichen und Update-Erkennung testen
+- künftig PROJECT_STATE.md + CHANGELOG.md nach wichtigen Änderungen aktualisieren
+
+## Wichtiger Arbeitsgrundsatz
+
+Diese Datei ist die kompakte technische Übergabe. Sie ersetzt nicht den kompletten Chat, sondern enthält nur relevante Projektinformationen. Keine Secrets, Tokens, Passwörter, Kundendaten oder personenbezogenen Inhalte hier speichern.
