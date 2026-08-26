@@ -23,6 +23,21 @@ Datei: `Alphadog_Manager_v3.11.49_OHNE_INTEGRATIONEN.zip`
 - die Updateprüfung wählt ausdrücklich die numerisch neueste passende stabile Version; Nutzer können mehrere ausgelassene Versionen direkt überspringen, z. B. v3.11.45 -> v3.11.49
 - Einschränkung: Wenn der PC ausgeschaltet ist oder kein Windows-Benutzer angemeldet ist, kann keine sichtbare Benachrichtigung erscheinen. Beim nächsten Login/Start wird wieder geprüft.
 
+### Automatische GitHub-Veröffentlichung
+
+Im öffentlichen Update-Repository ist die automatische Release-Infrastruktur vorbereitet:
+
+- `.github/workflows/release-verify.yml` prüft veröffentlichte Releases automatisch auf ZIP, passende `.zip.sha256`, korrekte Prüfsumme, ZIP-Integrität und erwartete Alphadog-Dateien.
+- `AUTO_RELEASE_SETUP.md` beschreibt die sichere Zwei-Repository-Struktur.
+- `PRIVATE_REPO_RELEASE_WORKFLOW.yml` ist die fertige Workflow-Vorlage für das private Quellcode-Repository.
+
+Zielarchitektur:
+
+- privat: `AlphadogNutrition/Alphadog-Manager` mit Quellcode und automatischem Build
+- öffentlich: `AlphadogNutrition/Alphadog-Updates` nur für fertige Releases, Changelog und Projektstand
+
+Einmalig noch erforderlich: privates Repository `Alphadog-Manager` erstellen, ChatGPT/GitHub-App dafür freigeben und dort das Action-Secret `UPDATE_REPO_TOKEN` setzen. Danach kann der vorbereitete Workflow Tags wie `v3.11.50` automatisch bauen, hashen und als stabilen Release in `Alphadog-Updates` veröffentlichen.
+
 ## Backup
 
 Unter Einstellungen existiert ein Backup-Bereich mit:
@@ -132,6 +147,7 @@ Scroll-/Leerflächen-Probleme wurden mehrfach korrigiert. Kurze Listen sollen ob
 - Backup-Uhrzeit für tägliche Backups ergänzen
 - wöchentliche Backup-Auswahl mit Wochentag + Uhrzeit
 - „Nächstes Backup“-Anzeige
+- privates Repository `Alphadog-Manager` einmalig erstellen und Release-Workflow aktivieren
 - v3.11.49 als GitHub Release mit ZIP + `.sha256` veröffentlichen
 - künftig PROJECT_STATE.md + CHANGELOG.md nach wichtigen Änderungen aktualisieren
 
