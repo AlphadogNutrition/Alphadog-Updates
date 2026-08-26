@@ -1,0 +1,82 @@
+name: Release-Prüfung
+
+on:
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: GitHub CLI prüfen
+        run: gh --version
+
+      - name: Release bestimmen
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="$(gh release list --repo "${{ github.repository }}" --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName')"
+          fi
+          if [ -z "$TAG" ] || [ "$TAG" = "null" ]; then
+            echo "Kein stabiler Release gefunden."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Prüfe $TAG"
+
+      - name: Release-Dateien herunterladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          mkdir -p release
+          gh release download "${{ steps.rel.outputs.tag }}" \
+            --repo "${{ github.repository }}" \
+            --dir release
+          ls -lah release
+
+      - name: ZIP und SHA-256 validieren
+        shell: bash
+        run: |
+          cd release
+          shopt -s nullglob
+          zips=( *.zip )
+          hashes=( *.zip.sha256 )
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "Erwartet genau eine Alphadog-ZIP, gefunden: ${#zips[@]}"
+            exit 1
+          fi
+          if [ "${#hashes[@]}" -ne 1 ]; then
+            echo "Erwartet genau eine passende .zip.sha256-Datei, gefunden: ${#hashes[@]}"
+            exit 1
+          fi
+          ZIP="${zips[0]}"
+          HASHFILE="${hashes[0]}"
+          if [ "$HASHFILE" != "$ZIP.sha256" ]; then
+            echo "SHA-Dateiname passt nicht zur ZIP: $HASHFILE vs. $ZIP.sha256"
+            exit 1
+          fi
+          EXPECTED="$(grep -Eo '[0-9a-fA-F]{64}' "$HASHFILE" | head -n1 | tr 'A-F' 'a-f')"
+          ACTUAL="$(sha256sum "$ZIP" | awk '{print $1}')"
+          echo "Erwartet: $EXPECTED"
+          echo "Aktuell : $ACTUAL"
+          test -n "$EXPECTED"
+          test "$EXPECTED" = "$ACTUAL"
+
+      - name: ZIP-Struktur prüfen
+        shell: bash
+        run: |
+          cd release
+          ZIP="$(ls *.zip)"
+          unzip -t "$ZIP"
+          unzip -l "$ZIP" | grep -E 'STARTEN\.pyw|INSTALLIEREN\.pyw|src/app\.py' >/dev/null
+          echo "Release ist technisch plausibel und die Prüfsumme stimmt."
