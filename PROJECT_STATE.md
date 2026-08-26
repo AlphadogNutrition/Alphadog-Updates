@@ -4,9 +4,9 @@ Stand: 2026-08-26
 
 ## Aktuelle Version
 
-Letzte gebaute und veröffentlichte Version: **v3.11.51**
+Letzte gebaute und veröffentlichte Version: **v3.11.52**
 
-Release-Datei: `Alphadog_Manager_v3.11.51.zip`
+Release-Datei: `Alphadog_Manager_v3.11.52.zip`
 
 ## Update-System
 
@@ -19,22 +19,40 @@ Release-Datei: `Alphadog_Manager_v3.11.51.zip`
 - Desktop-/Startmenü-Verknüpfungen laufen über `STARTEN.pyw`, damit Update-Hinweise nicht umgangen werden
 - die App kann ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und anschließend aktualisieren
 - Release enthält ZIP + passende `.sha256`
-- keine Secrets/Kundendaten im Repository speichern
 - die Updateprüfung wählt ausdrücklich die numerisch neueste passende stabile Version; Nutzer können mehrere ausgelassene Versionen direkt überspringen
-- Einschränkung: Wenn der PC ausgeschaltet ist oder kein Windows-Benutzer angemeldet ist, kann keine sichtbare Benachrichtigung erscheinen. Beim nächsten Login/Start wird wieder geprüft.
 - ab v3.11.51 wird beim Update nach dem bereits erstellten Pre-Update-Backup kein zweites Exit-Backup mehr erzeugt; das Hauptfenster wird sofort ausgeblendet und der Tray sauber beendet
-- das Update-Fenster bleibt während des kritischen Vorgangs im Vordergrund und die frisch aktualisierte App startet direkt, ohne danach noch einmal online nach Updates zu suchen
+- das Update-Fenster bleibt während des kritischen Vorgangs sichtbar und die frisch aktualisierte App startet direkt, ohne danach noch einmal online nach Updates zu suchen
 
 ### Automatische GitHub-Veröffentlichung
 
 Die automatische Release-Infrastruktur ist aktiv:
 
-- privat: `AlphadogNutrition/Alphadog-Manager` mit Build-Patch/Version und GitHub Actions
+- privat: `AlphadogNutrition/Alphadog-Manager` mit Build-Patches, Overlay-Dateien, Version und GitHub Actions
 - öffentlich: `AlphadogNutrition/Alphadog-Updates` für fertige Releases, Changelog und Projektstand
 - Repository-Secret `UPDATE_REPO_TOKEN` ist eingerichtet
 - `.github/workflows/publish-release.yml` baut und veröffentlicht neue Versionen automatisch
 - `.github/workflows/release-verify.yml` im öffentlichen Repo prüft veröffentlichte Releases auf ZIP, passende `.zip.sha256`, korrekte Prüfsumme, ZIP-Integrität und erwartete Alphadog-Dateien
-- v3.11.50 und v3.11.51 wurden über diesen Ablauf automatisch veröffentlicht
+- v3.11.50, v3.11.51 und v3.11.52 wurden über diesen Ablauf automatisch veröffentlicht
+
+## Alphadog AI / Blog Writer
+
+Ab **v3.11.52** erzeugt der Blog Writer einen vollständigen responsiven HTML-Blog im ALPHADOG-Premium-Design. Grundlage ist das gelieferte Design mit dunklem Premium-Hero, Gold-/Orange-Akzenten, Produktbild, CTA und Benefit-Karten; konkrete Produkt-/Aktionsangaben werden dynamisch statt hart codiert eingesetzt.
+
+SEO-Regeln:
+
+- SEO-Titel und Meta Description bleiben getrennte Shopify-SEO-Metafelder und werden nicht in den Artikelkörper gemischt
+- SEO-Titel wird auf maximal 60 Zeichen und Meta Description auf maximal 155 Zeichen sauber an Wortgrenzen begrenzt
+- Hauptkeyword wird wenn passend natürlich in Titel/Meta integriert
+- kein zusätzliches `<h1>` im Blog-HTML, damit das Shopify-Theme den Artikeltitel als einziges Seiten-H1 verwenden kann
+- Produktbilder erhalten sinnvolle ALT-Texte, passende interne Produktlinks/CTA werden eingebaut
+- Blog Writer hat zusätzlich einen Button **HTML kopieren**
+
+Hinweis: Google kann Titel und Snippets in den Suchergebnissen selbst umschreiben; die 60/155-Zeichen-Regel ist eine saubere technische Leitplanke, keine Anzeige-Garantie.
+
+## E-Mail
+
+- der in v3.11.51 sichtbare Postfachfehler `name 's' is not defined` ist in v3.11.52 behoben
+- bestehendes einheitliches Alphadog-Nutrition-E-Mail-Branding bleibt erhalten
 
 ## Backup
 
@@ -99,6 +117,7 @@ FiBu enthält u. a. Rechnungen, Gutschriften/Storno, Auszahlungen, Finanzbericht
 - Bilder werden begrenzt parallel geladen und gecacht
 - Produktansicht soll primär aus lokalem Cache öffnen
 - Shopify-Auszahlungsabrechnungen werden automatisch erzeugt/archiviert
+- Blogartikel können inklusive HTML sowie getrennten SEO-Metafeldern für Titel und Meta Description veröffentlicht werden
 
 ## GLS
 
