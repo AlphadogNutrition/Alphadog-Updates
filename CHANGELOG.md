@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.11.51
+- echtes Alphadog-Nutrition-Logo ersetzt das bisherige Pfoten-Appsymbol in App-Fenstern, Tray/Taskleiste und relevanten App-Bereichen
+- Windows-Shortcut-Icon wird aus dem Alphadog-Nutrition-Logo erzeugt; zusätzlich gibt es `Alphadog Manager starten.lnk` direkt im Programmordner
+- Einstellungen-Navigation mit echten Dienstlogos für Shopify/eBay/GLS/DPD/DHL und klaren System-Line-Icons überarbeitet
+- Update-Start beschleunigt: kein doppeltes Exit-Backup nach bereits erstelltem Pre-Update-Backup, Tray-Icon wird sauber beendet
+- Update-Fenster bleibt während des kritischen Vorgangs sichtbar und die frisch aktualisierte App startet direkt ohne zweite Online-Prüfung
+
 ## v3.11.50
 - Anzeigeprofil-Reihenfolge geändert: Automatisch, Full HD, WQHD
 - Standardanzeigeprofil für neue/ungültige Einstellungen auf „Automatisch“ gesetzt
