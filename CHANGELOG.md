@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.11.50
+- Anzeigeprofil-Reihenfolge geändert: Automatisch, Full HD, WQHD
+- Standardanzeigeprofil für neue/ungültige Einstellungen auf „Automatisch“ gesetzt
+- Automatikmodus erkennt den aktuell verwendeten Monitor und passt das App-Fenster an dessen tatsächlich verfügbare Arbeitsfläche an
+- feste Full-HD- und WQHD-Profile bleiben erhalten und werden auf kleineren Monitoren sicher begrenzt
+
 ## v3.11.49
 - Sidebar-Reiter „Integrationen“ entfernt; Integrations-/API-Einstellungen bleiben unter Einstellungen erreichbar
 - GitHub-Updateprüfung wählt nun ausdrücklich die numerisch neueste passende stabile Version
