@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.11.49
+- Sidebar-Reiter „Integrationen“ entfernt; Integrations-/API-Einstellungen bleiben unter Einstellungen erreichbar
+- GitHub-Updateprüfung wählt nun ausdrücklich die numerisch neueste passende stabile Version
+- direkte Update-Sprünge unterstützt, z. B. v3.11.45 direkt auf v3.11.49, ohne Zwischenversionen installieren zu müssen
+
 ## v3.11.48
 - Launcher prüft beim Start kurz GitHub auf neue stabile Releases und meldet verfügbare Updates vor dem App-Start
 - neuer `UPDATE_CHECKER.pyw` überwacht GitHub auch bei geschlossener Haupt-App, solange Windows läuft und der Benutzer angemeldet ist
