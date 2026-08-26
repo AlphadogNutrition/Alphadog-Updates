@@ -1,0 +1,125 @@
+# Vorlage für das private Repository `AlphadogNutrition/Alphadog-Manager`.
+# Diese Datei ist hier nur als sichere Vorlage abgelegt und wird im öffentlichen
+# Update-Repository NICHT automatisch ausgeführt.
+#
+# Nach Erstellung des privaten Repositories wird sie dorthin als
+# `.github/workflows/publish-release.yml` kopiert.
+
+name: Alphadog Release veröffentlichen
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version ohne v, z. B. 3.11.50'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Version bestimmen
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Ungültige Version: $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Python-Dateien statisch prüfen
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import py_compile
+          failed=[]
+          for p in Path('.').rglob('*'):
+              if p.is_file() and p.suffix.lower() in {'.py', '.pyw'} and '.git' not in p.parts:
+                  try:
+                      py_compile.compile(str(p), doraise=True)
+                  except Exception as exc:
+                      failed.append((p, exc))
+          if failed:
+              for p, exc in failed:
+                  print(f'FEHLER {p}: {exc}')
+              raise SystemExit(1)
+          print('Python-Prüfung erfolgreich.')
+          PY
+
+      - name: Versionsnummer im App-Code kontrollieren
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if ! grep -R -E "APP_VERSION[[:space:]]*=[[:space:]]*['\"]$VERSION['\"]" src/app.py >/dev/null; then
+            echo "APP_VERSION in src/app.py stimmt nicht mit $VERSION überein."
+            exit 1
+          fi
+
+      - name: Release-Paket bauen
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          ROOT="Alphadog_Manager_v${VERSION}"
+          mkdir -p "dist/$ROOT"
+
+          # Nur Programmdateien paketieren; lokale Kundendaten/Secrets gehören nie ins Release.
+          for item in INSTALLIEREN.pyw STARTEN.pyw UPDATE.pyw UPDATE_CHECKER.pyw requirements.txt src assets data; do
+            if [ -e "$item" ]; then
+              cp -R "$item" "dist/$ROOT/"
+            fi
+          done
+
+          find "dist/$ROOT" -type d -name '__pycache__' -prune -exec rm -rf {} +
+          find "dist/$ROOT" -type f \( -name '*.pyc' -o -name '*.pyo' \) -delete
+
+          (cd dist && zip -qr "Alphadog_Manager_v${VERSION}.zip" "$ROOT")
+          cd dist
+          sha256sum "Alphadog_Manager_v${VERSION}.zip" > "Alphadog_Manager_v${VERSION}.zip.sha256"
+          unzip -t "Alphadog_Manager_v${VERSION}.zip"
+
+      - name: Release im öffentlichen Update-Repository veröffentlichen
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TAG="v$VERSION"
+          ZIP="dist/Alphadog_Manager_v${VERSION}.zip"
+          SHA="$ZIP.sha256"
+          TARGET="AlphadogNutrition/Alphadog-Updates"
+
+          # Vorhandenen Release aktualisieren oder neuen stabilen Release erstellen.
+          if gh release view "$TAG" --repo "$TARGET" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" "$SHA" --repo "$TARGET" --clobber
+          else
+            gh release create "$TAG" "$ZIP" "$SHA" \
+              --repo "$TARGET" \
+              --title "Alphadog Manager $TAG" \
+              --notes "Automatisch erstelltes stabiles Alphadog-Update $TAG."
+          fi
+
+      - name: Ergebnis
+        run: |
+          echo "Release v${{ steps.version.outputs.version }} wurde gebaut, gehasht und veröffentlicht."
