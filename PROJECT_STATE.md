@@ -4,9 +4,9 @@ Stand: 2026-08-27
 
 ## Aktuelle Version
 
-Letzte gebaute und veröffentlichte Version: **v3.11.53**
+Letzte gebaute und veröffentlichte Version: **v3.11.55**
 
-Release-Datei: `Alphadog_Manager_v3.11.53.zip`
+Release-Datei: `Alphadog_Manager_v3.11.55.zip`
 
 ## Arbeitsregel
 
@@ -19,9 +19,59 @@ Neue Funktionen und Änderungen werden vor einer Veröffentlichung getestet. Ein
 - stabile GitHub Releases sind die Standardquelle der App
 - direkte Versionssprünge auf die numerisch neueste stabile Version sind möglich
 - ZIP + passende `.zip.sha256` werden automatisch gebaut und veröffentlicht
-- Release-Workflow prüft Versionsstand, erforderliche v3.11.53-Funktionen, kompiliert alle Python-/PYW-Dateien und testet die ZIP-Integrität
+- Release-Workflow prüft Versionsstand, erforderliche Funktionen, kompiliert alle Python-/PYW-Dateien und testet die ZIP-Integrität
 - öffentliche `release-verify.yml` prüft die fertigen Release-Artefakte nochmals
-- v3.11.53 wurde über diesen Ablauf erfolgreich gebaut, veröffentlicht und verifiziert
+- v3.11.55 wurde über diesen Ablauf erfolgreich gebaut, veröffentlicht und verifiziert
+
+## Local First / Performance
+
+Ab v3.11.55 arbeitet Alphadog konsequenter nach dem Local-First-Prinzip:
+
+- Produkte, Bestellungen und Kunden werden beim Start zuerst aus SQLite/RAM angezeigt
+- Online-Abgleiche laufen danach im Hintergrund
+- Produktbilder/Thumbnails bleiben lokal auf Datenträger gecacht
+- Reiter sollen nach dem ersten Aufbau aus dem lokalen Zustand arbeiten und nicht bei jedem einfachen Wechsel vollständige Plattformdaten neu laden
+- zentraler priorisierter `SyncManager` begrenzt parallele Hintergrundjobs, unterstützt Retry und verhindert unnötige Doppeljobs
+- Offline-/Kurzzeitausfälle externer Plattformen blockieren die lokale Oberfläche nicht
+
+## Alphadog Sync Hub / Mehrbenutzer
+
+v3.11.55 enthält die Grundlage für schnelle Mehrbenutzer- und Shopify-Live-Synchronisierung:
+
+- jeder Windows-PC behält seine eigene lokale SQLite-Datenbank
+- keine gemeinsame SQLite-Datei im Netzwerk
+- Geräte-ID, Änderungsjournal, Hub-Cursor und Konfliktgrundlage vorhanden
+- Sync Hub kann mehrere Alphadog-PCs verbinden und Änderungen verteilen
+- Sync-Hub-Daten werden verschlüsselt gespeichert
+- Produktion nur über HTTPS; Hub-Token/Secrets bleiben geschützt
+
+Wichtig: Der Local-First-Betrieb funktioniert ohne zusätzlichen Server. Für echte sofortige Shopify-Webhooks und Live-Customer-Events muss der Sync Hub einmalig auf einer öffentlich erreichbaren HTTPS-Adresse eingerichtet werden.
+
+## Shopify Live / Bestellungen
+
+Ab v3.11.55:
+
+- Shopify-Webhooks `orders/create` und `orders/updated` können über den Sync Hub praktisch sofort in die lokale App übernommen werden
+- Webhook-HMAC-Prüfung und Ereignis-/Doppelimport-Schutz sind vorgesehen
+- neue Bestellungen werden anhand eindeutiger Shopify-IDs lokal abgeglichen
+- zusätzlicher API-Abgleich bleibt als Sicherheitsnetz für verpasste Ereignisse bestehen
+- Live-Events für Besucher, Warenkorb, Checkout und Kauf können über Shopify Customer Events / Custom Pixel an den Sync Hub gesendet werden
+- Dashboard kann aktive Besucher sowie Warenkorb-/Checkout-/Kauf-Zustände aus der Live-Zusammenfassung anzeigen
+- bei fehlendem Hub oder Internet bleiben lokale Daten nutzbar
+
+## Datenschutz / Nachvollziehbarkeit
+
+Technische Schutzmaßnahmen in v3.11.55:
+
+- Live-Tracking berücksichtigt den Shopify-Consent-Status
+- anonyme Live-Sitzungen werden pseudonymisiert und datensparsam behandelt
+- Query-Parameter und unnötige personenbezogene Daten sollen nicht für die Live-Anzeige gespeichert werden
+- Secrets/Tokens werden nicht in Projektstatus oder normale Fehlermeldungen geschrieben
+- zentralere Fehlerprotokollierung reduziert das Risiko, sensible Zugangsdaten in Logs auszugeben
+- steuerlich relevante Shopify-Bestellereignisse erhalten eine verkettete lokale Audit-Spur mit Hash-Prüfung
+- Änderungen, Stornos und Korrekturen sollen nachvollziehbar statt still überschrieben werden
+
+Hinweis: Diese technischen Maßnahmen ersetzen keine individuelle Rechts-/Steuerberatung und keine erforderliche betriebliche Verfahrensdokumentation. Konfiguration, Aufbewahrung und tatsächlicher Einsatz müssen zum konkreten Betrieb passen.
 
 ## Branding / Icons
 
@@ -35,19 +85,17 @@ Ab v3.11.53 sind Markenlogo und Windows-Appicon bewusst getrennt:
 
 Der Blog Writer erzeugt responsives ALPHADOG-Premium-HTML und pflegt SEO-Titel/Meta getrennt als Shopify-SEO-Daten.
 
-Ab v3.11.53 zusätzlich:
+Zusätzlich vorhanden:
 
 - Blogformate: Ratgeber, Kaufberatung, Vergleich, FAQ, How-to
 - Längen: Kompakt, Standard, Ausführlich, Deep
 - automatische Veröffentlichung nach ausgewählten Wochentagen und Uhrzeit
-- SEO-Titel weiterhin maximal 60 Zeichen, Meta Description maximal 155 Zeichen mit sauberer Wortgrenze
+- SEO-Titel maximal 60 Zeichen, Meta Description maximal 155 Zeichen mit sauberer Wortgrenze
 - kein zusätzliches H1 im Artikelkörper; Shopify-Artikeltitel bleibt das Seiten-H1
 - Produktbilder mit ALT-Texten und internen Produktlinks/CTA
 - HTML kann separat kopiert werden
 
 ## Alphadog SEO Master
-
-Ab v3.11.53 deutlich erweitert:
 
 - SEO-Titel und Meta Descriptions prüfen
 - fehlende/zu kurze/zu lange Metadaten erkennen
@@ -59,24 +107,13 @@ Ab v3.11.53 deutlich erweitert:
 - Produktsuche und Vorschläge
 - SEO-Audit-Export als CSV und JSON
 
-## Shopify / Produktcache
-
-- Produktdaten werden lokal in SQLite gespiegelt
-- Produktbilder werden begrenzt parallel geladen und auf Datenträger gecacht
-- ab v3.11.53 werden vorhandene lokale Produkt-Thumbnails beim Start vorgewärmt, damit Bilder bei folgenden Starts schneller sichtbar sind
-- Blogartikel können inklusive HTML und separaten SEO-Metafeldern veröffentlicht werden
-
 ## Dashboard
 
-Bestellstatus zeigt zusätzlich die **Gesamtbestellungen nach Kanal** für:
-
-- Shopify
-- TEMU
-- eBay
+- Gesamtbestellungen nach Shopify, TEMU und eBay
+- Live-Besucher/Warenkorb/Checkout/Käufe aus dem Sync Hub möglich
+- Live-Status soll schnell aktualisiert werden, während die übrige Oberfläche aus lokalen Daten arbeitet
 
 ## DPD
-
-Ab v3.11.53:
 
 - eigener Button `DPD Zugang testen`
 - Login versucht bei Authentifizierungsfehlern sinnvoll Produktions- und Testserver
@@ -93,10 +130,8 @@ Ab v3.11.53:
 
 FiBu enthält Rechnungen, Gutschriften/Storno, Auszahlungen, Finanzberichte sowie Betrag-Spalten und eBay-/Shopify-Auszahlungsbelege.
 
-Ab v3.11.53:
-
 - unnötige weiße Lücke zwischen oberer Filter-/Reiterleiste und Tabellenkopf entfernt
-- `Betrag`-Spaltenkopf und Auszahlungsbeträge exakt an derselben rechten Linie ausgerichtet
+- `Betrag`-Spaltenkopf und Auszahlungsbeträge an derselben rechten Linie ausgerichtet
 
 ## Backup
 
