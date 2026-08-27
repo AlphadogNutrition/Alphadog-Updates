@@ -1,5 +1,22 @@
 # Changelog
 
+## v3.11.55
+- Local-First-Architektur weiter ausgebaut: Produkte, Bestellungen und Kunden werden beim Start zuerst aus SQLite/RAM angezeigt; Online-Abgleiche laufen danach im Hintergrund
+- zentraler priorisierter `SyncManager` mit begrenzten Workern, Retry und Schutz vor unnötigen Doppeljobs
+- Produktbilder/Thumbnails bleiben lokal gecacht, damit Produktansichten bei Folgestarts und Reiterwechseln schneller sichtbar sind
+- Alphadog Sync Hub für mehrere PCs vorbereitet: jeder PC behält seinen eigenen lokalen Cache; keine gemeinsame SQLite-Datei im Netzwerk
+- Shopify-Webhooks `orders/create` und `orders/updated` können über den HTTPS-Sync-Hub praktisch sofort in die lokale App übernommen werden
+- Webhook-HMAC-Prüfung und Ereignis-/Doppelimport-Schutz ergänzt
+- Shopify-Live-Events für Besucher, Warenkorb, Checkout und Kauf können über den Sync Hub ins Dashboard übertragen werden
+- Live-Dashboard berücksichtigt den Shopify-Consent-Status und arbeitet für anonyme Besucher pseudonymisiert/datensparsam
+- steuerlich relevante Shopify-Bestellereignisse erhalten eine verkettete lokale Audit-Spur mit Hash-Prüfung; Korrekturen/Stornos bleiben nachvollziehbar
+- Geräte-ID, Änderungsjournal und Konfliktgrundlage für Mehrbenutzer-Synchronisierung ergänzt
+- Sync-Hub-Daten werden verschlüsselt gespeichert; Tokens/Secrets werden nicht in Projektstatus oder Release-Dokumentation geschrieben
+- zentraler Fehlerlogger/Fehlerbehandlung erweitert, damit Hintergrundfehler die Oberfläche weniger blockieren und keine Secrets in Fehlermeldungen landen
+- bestehende v3.11.53-Funktionen bleiben enthalten: SEO Master, Blog Writer/Planung, lokaler Bildcache, Kanal-Gesamtbestellungen, DPD-Test, FiBu-Ausrichtung und getrenntes Marken-/Pfotenicon
+- Build prüft Python-Kompilierung, erforderliche Funktionen, ZIP-Integrität und die öffentliche Release-Verifikation
+- Hinweis: Für echte Shopify-Webhooks und Live-Customer-Events muss der Sync Hub einmalig über eine öffentlich erreichbare HTTPS-Adresse eingerichtet werden. Ohne Sync Hub arbeitet Alphadog weiterhin Local First über die vorhandenen API-Abgleiche.
+
 ## v3.11.53
 - Alphadog SEO Master deutlich erweitert: Prüfungen für SEO-Titel, Meta Descriptions, ALT-Texte, dünne Inhalte, Duplikate und technische URL-/Handle-Probleme; zusätzliche Filter sowie CSV-/JSON-Audit-Export
 - Blog Writer um Formate Ratgeber, Kaufberatung, Vergleich, FAQ und How-to sowie Längenstufen Kompakt, Standard, Ausführlich und Deep erweitert
