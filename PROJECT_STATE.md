@@ -1,152 +1,127 @@
 # Alphadog Manager – Projektstand
 
-Stand: 2026-08-26
+Stand: 2026-08-27
 
 ## Aktuelle Version
 
-Letzte gebaute und veröffentlichte Version: **v3.11.52**
+Letzte gebaute und veröffentlichte Version: **v3.11.53**
 
-Release-Datei: `Alphadog_Manager_v3.11.52.zip`
+Release-Datei: `Alphadog_Manager_v3.11.53.zip`
+
+## Arbeitsregel
+
+Neue Funktionen und Änderungen werden vor einer Veröffentlichung getestet. Eine Veröffentlichung erfolgt erst nach ausdrücklicher Update-Freigabe. Keine Secrets, Tokens, Kundendaten oder personenbezogenen Inhalte in diesen Projektstatus schreiben.
 
 ## Update-System
 
-- GitHub-Repository: `AlphadogNutrition/Alphadog-Updates`
-- stabile GitHub-Releases sind die Standardquelle der App
-- Launcher prüft beim Start kurz auf neue stabile Releases und meldet Updates vor dem App-Start
-- zusätzlicher `UPDATE_CHECKER.pyw` läuft im Windows-Autostart und prüft stündlich, auch wenn die Haupt-App geschlossen ist
-- Benachrichtigungen werden pro Windows-Benutzer wiederholt; Standard-Erinnerung 6 Stunden
-- All-Users-Autostart wird best-effort versucht; ohne erhöhte Rechte bleibt der aktuelle Windows-Benutzer sicher eingerichtet
-- Desktop-/Startmenü-Verknüpfungen laufen über `STARTEN.pyw`, damit Update-Hinweise nicht umgangen werden
-- die App kann ZIP herunterladen, SHA-256 prüfen, vor dem Update ein Backup erstellen und anschließend aktualisieren
-- Release enthält ZIP + passende `.sha256`
-- die Updateprüfung wählt ausdrücklich die numerisch neueste passende stabile Version; Nutzer können mehrere ausgelassene Versionen direkt überspringen
-- ab v3.11.51 wird beim Update nach dem bereits erstellten Pre-Update-Backup kein zweites Exit-Backup mehr erzeugt; das Hauptfenster wird sofort ausgeblendet und der Tray sauber beendet
-- das Update-Fenster bleibt während des kritischen Vorgangs sichtbar und die frisch aktualisierte App startet direkt, ohne danach noch einmal online nach Updates zu suchen
+- öffentliches Update-Repository: `AlphadogNutrition/Alphadog-Updates`
+- privates Build-Repository: `AlphadogNutrition/Alphadog-Manager`
+- stabile GitHub Releases sind die Standardquelle der App
+- direkte Versionssprünge auf die numerisch neueste stabile Version sind möglich
+- ZIP + passende `.zip.sha256` werden automatisch gebaut und veröffentlicht
+- Release-Workflow prüft Versionsstand, erforderliche v3.11.53-Funktionen, kompiliert alle Python-/PYW-Dateien und testet die ZIP-Integrität
+- öffentliche `release-verify.yml` prüft die fertigen Release-Artefakte nochmals
+- v3.11.53 wurde über diesen Ablauf erfolgreich gebaut, veröffentlicht und verifiziert
 
-### Automatische GitHub-Veröffentlichung
+## Branding / Icons
 
-Die automatische Release-Infrastruktur ist aktiv:
+Ab v3.11.53 sind Markenlogo und Windows-Appicon bewusst getrennt:
 
-- privat: `AlphadogNutrition/Alphadog-Manager` mit Build-Patches, Overlay-Dateien, Version und GitHub Actions
-- öffentlich: `AlphadogNutrition/Alphadog-Updates` für fertige Releases, Changelog und Projektstand
-- Repository-Secret `UPDATE_REPO_TOKEN` ist eingerichtet
-- `.github/workflows/publish-release.yml` baut und veröffentlicht neue Versionen automatisch
-- `.github/workflows/release-verify.yml` im öffentlichen Repo prüft veröffentlichte Releases auf ZIP, passende `.zip.sha256`, korrekte Prüfsumme, ZIP-Integrität und erwartete Alphadog-Dateien
-- v3.11.50, v3.11.51 und v3.11.52 wurden über diesen Ablauf automatisch veröffentlicht
+- Sidebar, Blog und PDF-/Dokumentenbranding: originales vollständiges **ALPHADOG NUTRITION** Logo
+- Fenster, Taskleiste, Tray und Windows-Verknüpfungsicon: wieder das frühere goldene Pfoten-/Kronenlogo
+- `Alphadog Manager starten.lnk` bleibt im Programmordner vorgesehen
 
 ## Alphadog AI / Blog Writer
 
-Ab **v3.11.52** erzeugt der Blog Writer einen vollständigen responsiven HTML-Blog im ALPHADOG-Premium-Design. Grundlage ist das gelieferte Design mit dunklem Premium-Hero, Gold-/Orange-Akzenten, Produktbild, CTA und Benefit-Karten; konkrete Produkt-/Aktionsangaben werden dynamisch statt hart codiert eingesetzt.
+Der Blog Writer erzeugt responsives ALPHADOG-Premium-HTML und pflegt SEO-Titel/Meta getrennt als Shopify-SEO-Daten.
 
-SEO-Regeln:
+Ab v3.11.53 zusätzlich:
 
-- SEO-Titel und Meta Description bleiben getrennte Shopify-SEO-Metafelder und werden nicht in den Artikelkörper gemischt
-- SEO-Titel wird auf maximal 60 Zeichen und Meta Description auf maximal 155 Zeichen sauber an Wortgrenzen begrenzt
-- Hauptkeyword wird wenn passend natürlich in Titel/Meta integriert
-- kein zusätzliches `<h1>` im Blog-HTML, damit das Shopify-Theme den Artikeltitel als einziges Seiten-H1 verwenden kann
-- Produktbilder erhalten sinnvolle ALT-Texte, passende interne Produktlinks/CTA werden eingebaut
-- Blog Writer hat zusätzlich einen Button **HTML kopieren**
+- Blogformate: Ratgeber, Kaufberatung, Vergleich, FAQ, How-to
+- Längen: Kompakt, Standard, Ausführlich, Deep
+- automatische Veröffentlichung nach ausgewählten Wochentagen und Uhrzeit
+- SEO-Titel weiterhin maximal 60 Zeichen, Meta Description maximal 155 Zeichen mit sauberer Wortgrenze
+- kein zusätzliches H1 im Artikelkörper; Shopify-Artikeltitel bleibt das Seiten-H1
+- Produktbilder mit ALT-Texten und internen Produktlinks/CTA
+- HTML kann separat kopiert werden
 
-Hinweis: Google kann Titel und Snippets in den Suchergebnissen selbst umschreiben; die 60/155-Zeichen-Regel ist eine saubere technische Leitplanke, keine Anzeige-Garantie.
+## Alphadog SEO Master
 
-## E-Mail
+Ab v3.11.53 deutlich erweitert:
 
-- der in v3.11.51 sichtbare Postfachfehler `name 's' is not defined` ist in v3.11.52 behoben
-- bestehendes einheitliches Alphadog-Nutrition-E-Mail-Branding bleibt erhalten
+- SEO-Titel und Meta Descriptions prüfen
+- fehlende/zu kurze/zu lange Metadaten erkennen
+- ALT-Texte prüfen
+- dünne Produkttexte erkennen
+- doppelte Produkttitel, SEO-Titel und Meta Descriptions erkennen
+- URL-/Handle-Probleme und weitere technische Hinweise
+- Filter für Kritisch, Meta, ALT, Content, Duplikate und Technik
+- Produktsuche und Vorschläge
+- SEO-Audit-Export als CSV und JSON
 
-## Backup
+## Shopify / Produktcache
 
-Unter Einstellungen existiert ein Backup-Bereich mit:
+- Produktdaten werden lokal in SQLite gespiegelt
+- Produktbilder werden begrenzt parallel geladen und auf Datenträger gecacht
+- ab v3.11.53 werden vorhandene lokale Produkt-Thumbnails beim Start vorgewärmt, damit Bilder bei folgenden Starts schneller sichtbar sind
+- Blogartikel können inklusive HTML und separaten SEO-Metafeldern veröffentlicht werden
 
-- automatische Backups
-- Rhythmus 3h / 6h / 12h / täglich / wöchentlich
-- Backup beim Beenden
-- Backup vor App-Update
-- Aufbewahrungsanzahl
-- zusätzlicher sicherer Speicherort (z. B. OneDrive/NAS/USB)
-- Backup jetzt erstellen
-- Backup wiederherstellen
-- Backup-Ordner öffnen
+## Dashboard
 
-Empfohlener nächster Ausbau: feste Uhrzeit für tägliche Backups, Wochentag + Uhrzeit für wöchentliche Backups und Anzeige „Nächstes Backup“.
+Bestellstatus zeigt zusätzlich die **Gesamtbestellungen nach Kanal** für:
 
-## Dokumentenarchiv
+- Shopify
+- TEMU
+- eBay
 
-Dokumente werden automatisch in Jahr-/Monat-Struktur archiviert, z. B.:
+## DPD
 
-- Rechnungen/YYYY/MM_Monat
-- Gutschriften/YYYY/MM_Monat
-- Auszahlungen/Shopify/YYYY/MM_Monat
-- Auszahlungen/eBay/YYYY/MM_Monat
-- Lieferscheine/YYYY/MM_Monat
-- Picklisten/YYYY/MM_Monat
-- Versandlabels/<Carrier>/YYYY/MM_Monat
-- Finanzberichte/YYYY/MM_Monat
-- Eingangsrechnungen/YYYY/MM_Monat
-- Belegquellen/Shopify bzw. eBay
+Ab v3.11.53:
 
-Unter Einstellungen gibt es direkte Buttons zum Öffnen der Belegordner.
-
-## PDF-/E-Mail-Design
-
-Einheitliches Alphadog-Nutrition-Layout für Rechnungen, Gutschriften, Lieferscheine, Shopify-/eBay-Auszahlungsabrechnungen, TEMU-bezogene Belege, Finanzberichte, Buchhaltungs-Auswertungen und relevante E-Mails.
-
-Designregeln:
-
-- goldenes Alphadog-Nutrition-Logo
-- Firmendaten + USt-IdNr. oben links
-- Titel/Belegdaten rechts
-- gleiches A4-Raster: 16 mm links/rechts, 178 mm nutzbare Breite
-- Header, Adressblock, Tabellen und Footer an denselben Außenkanten
-- §19-UStG-Hinweis auf jeder relevanten PDF-Seite
-
-## FiBu
-
-FiBu enthält u. a. Rechnungen, Gutschriften/Storno, Auszahlungen, Finanzberichte, Betrag-Spalten und eBay-/Shopify-Auszahlungsbelege. Kurze Listen sollen oben bündig beginnen; Scrollbar nur wenn nötig.
-
-## eBay
-
-- Production-Key-Management-Endpunkt auf `apiz.ebay.com` korrigiert
-- Application Access Token über client_credentials vorgesehen
-- eBay-Auszahlungsabrechnungen mit zugehörigen Transaktionen/Kundendaten
-- Quelldaten lokal verschlüsselt und Hash/Protokollierung vorgesehen
-
-## Shopify
-
-- Produkte werden lokal in SQLite gespiegelt
-- Bilder werden begrenzt parallel geladen und gecacht
-- Produktansicht soll primär aus lokalem Cache öffnen
-- Shopify-Auszahlungsabrechnungen werden automatisch erzeugt/archiviert
-- Blogartikel können inklusive HTML sowie getrennten SEO-Metafeldern für Titel und Meta Description veröffentlicht werden
+- eigener Button `DPD Zugang testen`
+- Login versucht bei Authentifizierungsfehlern sinnvoll Produktions- und Testserver
+- verständlichere Fehlermeldung, wenn Delis-/Webservice-ID und Webservice-Passwort auf beiden Umgebungen abgelehnt werden
+- normales myDPD-Login-Passwort ist nicht automatisch der DPD-Webservice-Schlüssel
 
 ## GLS
 
-- Developer-Portal-Daten: App ID / API Key bzw. Client ID / Secret / Contact-ID / OAuth2 / ShipIT
 - bevorzugter Flow: OAuth2 Client Credentials -> GLS ShipIT -> PDF-Label -> Tracking -> Shopify
-- alte WebAPI bleibt als Fallback
-- Versandlabel selbst bleibt im GLS-Originalformat
+- klassische GLS WebAPI bleibt als Fallback
+- Versandlabel bleibt im GLS-Originalformat
 
-## Navigation / UI
+## FiBu
 
-- Anzeigeprofil-Reihenfolge: **Automatisch**, **Full HD (1920×1080)**, **WQHD (2560×1440)**
-- „Automatisch“ ist der Standard für neue/ungültige Einstellungen
-- Automatik erkennt den aktuell verwendeten Monitor und passt das App-Fenster an dessen tatsächliche verfügbare Arbeitsfläche an
-- feste Full-HD-/WQHD-Zielgrößen bleiben auswählbar und werden auf kleineren Monitoren sicher begrenzt
-- Sidebar gruppiert in normale Bereiche, FINANZEN und SYSTEM
-- Reiter „Sicherung“ und „Integrationen“ wurden aus der Sidebar entfernt; Funktionen bleiben unter Einstellungen erreichbar
-- ab v3.11.51 verwendet die App das echte Alphadog-Nutrition-Logo statt des bisherigen separaten Pfoten-Appsymbols in App-Fenstern, Tray/Taskleiste und relevanten Markenbereichen
-- Windows-Shortcuts erzeugen ihr `.ico` direkt aus dem Alphadog-Nutrition-Logo
-- `Alphadog Manager starten.lnk` wird zusätzlich direkt im Programmordner angelegt
-- Einstellungen-Navigation nutzt Dienstlogos für Shopify/eBay/GLS/DPD/DHL und eigene klare Line-Icons für Systembereiche
-- `STARTEN.pyw` startet die App direkt, zeigt aber bei einem gefundenen GitHub-Update vorher eine kompakte Update-Meldung
+FiBu enthält Rechnungen, Gutschriften/Storno, Auszahlungen, Finanzberichte sowie Betrag-Spalten und eBay-/Shopify-Auszahlungsbelege.
 
-## Bekannte / gewünschte nächste Punkte
+Ab v3.11.53:
 
-- Backup-Uhrzeit für tägliche Backups ergänzen
-- wöchentliche Backup-Auswahl mit Wochentag + Uhrzeit
-- „Nächstes Backup“-Anzeige
-- künftig PROJECT_STATE.md + CHANGELOG.md nach wichtigen Änderungen aktualisieren
+- unnötige weiße Lücke zwischen oberer Filter-/Reiterleiste und Tabellenkopf entfernt
+- `Betrag`-Spaltenkopf und Auszahlungsbeträge exakt an derselben rechten Linie ausgerichtet
 
-## Wichtiger Arbeitsgrundsatz
+## Backup
 
-Diese Datei ist die kompakte technische Übergabe. Keine Secrets, Tokens, Passwörter, Kundendaten oder personenbezogenen Inhalte hier speichern.
+Unter Einstellungen vorhanden:
+
+- automatische Backups 3h / 6h / 12h / täglich / wöchentlich
+- Backup beim Beenden
+- Backup vor App-Update
+- Aufbewahrungsanzahl
+- zusätzlicher sicherer Speicherort, z. B. OneDrive/NAS/USB
+- Backup jetzt erstellen / wiederherstellen / Ordner öffnen
+
+Gewünschter nächster Ausbau: feste Uhrzeit für tägliche Backups, Wochentag + Uhrzeit für wöchentliche Backups und Anzeige `Nächstes Backup`.
+
+## Dokumentenarchiv
+
+Automatische Jahr-/Monat-Struktur u. a. für Rechnungen, Gutschriften, Shopify-/eBay-Auszahlungen, Lieferscheine, Picklisten, Versandlabels, Finanzberichte, Eingangsrechnungen und Belegquellen.
+
+## PDF-/E-Mail-Design
+
+Einheitliches Alphadog-Nutrition-Layout mit goldenem Markenlogo, Firmendaten/USt-IdNr., A4-Raster und §19-UStG-Hinweis auf jeder relevanten PDF-Seite.
+
+## Navigation / Anzeige
+
+- Anzeigeprofile: **Automatisch**, Full HD, WQHD
+- Automatisch ist Standard und passt sich an die verfügbare Arbeitsfläche des aktuellen Monitors an
+- Sidebar gruppiert normale Bereiche, FINANZEN und SYSTEM
+- Reiter `Sicherung` und `Integrationen` sind aus der Sidebar entfernt; Funktionen bleiben unter Einstellungen erreichbar
