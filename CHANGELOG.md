@@ -1,5 +1,16 @@
 # Changelog
 
+## v3.11.53
+- Alphadog SEO Master deutlich erweitert: Prüfungen für SEO-Titel, Meta Descriptions, ALT-Texte, dünne Inhalte, Duplikate und technische URL-/Handle-Probleme; zusätzliche Filter sowie CSV-/JSON-Audit-Export
+- Blog Writer um Formate Ratgeber, Kaufberatung, Vergleich, FAQ und How-to sowie Längenstufen Kompakt, Standard, Ausführlich und Deep erweitert
+- automatische Blog-Veröffentlichung kann nach ausgewählten Wochentagen und Uhrzeit geplant werden
+- Produktbilder werden lokal auf Datenträger gecacht und beim nächsten App-Start vorgewärmt, damit Produktansichten schneller sichtbar sind
+- Dashboard zeigt zusätzlich Gesamtbestellungen nach Shopify, TEMU und eBay
+- DPD-Zugangstest und Anmeldung verbessert: Produktions-/Testserver-Fallback und verständlichere Meldung bei falschen Webservice-Zugangsdaten
+- FiBu-Leerraum zwischen Filtern und Tabelle entfernt; Betrag-Spalte/Auszahlungsbetrag exakt unter dem Spaltenkopf ausgerichtet
+- Branding wieder getrennt: originales ALPHADOG-NUTRITION-Logo bleibt in Sidebar/Blog/PDF, das frühere goldene Pfotenlogo wird wieder für Fenster, Taskleiste, Tray und Windows-Icons verwendet
+- Build enthält automatische Funktionsprüfung, Python-Kompilierung, ZIP-Integritätsprüfung und Release-Verifikation
+
 ## v3.11.52
 - Alphadog AI Blog Writer erzeugt und veröffentlicht den Blog-Inhalt jetzt als vollständiges responsives HTML im neuen ALPHADOG-Premium-Blog-Design
 - das vom Benutzer gelieferte Hero-/Karten-Design wurde als allgemeine Blog-Vorlage übernommen: dunkler Premium-Hero, Gold-/Orange-Akzente, Produktbild, CTA, Fakten-/Benefit-Karten und mobile Breakpoints
