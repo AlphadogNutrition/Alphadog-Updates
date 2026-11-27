@@ -184,11 +184,11 @@ jobs:
 
       - name: V230 im Launcher-Update-Repository veröffentlichen
         env:
-          GH_TOKEN: ${{ secrets.UPDATE_REPO_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$GH_TOKEN" || { echo 'UPDATE_REPO_TOKEN fehlt'; exit 1; }
+          test -n "$GH_TOKEN" || { echo 'GitHub-Actions-Token fehlt'; exit 1; }
           REPO='AlphadogNutrition/Alphadog-Updates'
           TAG='v6.25.230'
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
