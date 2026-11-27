@@ -1,0 +1,203 @@
+name: V230 Windows-Updatezugriff und sicherer Rollback - Launcher-Komplettupdate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v230.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alphadog-v230-launcher
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Privatprojekt auschecken
+        uses: actions/checkout@v4
+
+      - name: Vollständige V229 aus bestehendem Launcher herunterladen
+
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p input
+          curl --fail --location --retry 3 --silent --show-error 'https://github.com/AlphadogNutrition/Alphadog-Updates/releases/download/v6.25.229/Alphadog_Manager_v6.25.229.zip' --output input/Alphadog_Manager_v6.25.229.zip
+          echo '4e95e85687ee6b02057974ba79daf5bcf5cc854f2877634e1e492787d1c86a16  input/Alphadog_Manager_v6.25.229.zip' | sha256sum -c -
+
+      - name: V230-Build, sichere Wiederherstellung testen und ZIP erstellen
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast, base64, bz2, hashlib, json, os, shutil, stat, subprocess, tempfile, time
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile, ZIP_DEFLATED
+
+          encoded = Path('release_sources/v6.25.230/update_rollback_elevation.patch.bz2.b64').read_text('ascii').strip()
+          assert len(encoded) == 5440, 'V230-Patch unvollständig'
+          patch = bz2.decompress(base64.b64decode(encoded, validate=True))
+          assert hashlib.sha256(patch).hexdigest() == 'a5d472cd2d3494d454dab7e37bd5ee5caa2383a06a074a9f028fbbe105a9ca50', 'V230-Patch-SHA ungültig'
+          patchfile = Path('v230.patch').resolve()
+          patchfile.write_bytes(patch)
+          stage = Path('stage')
+          stage.mkdir()
+          archive = Path('input/Alphadog_Manager_v6.25.229.zip')
+          with ZipFile(archive) as zipfile:
+              assert zipfile.testzip() is None, 'V229-ZIP ist beschädigt'
+              entries = [e for e in zipfile.infolist() if not e.is_dir()]
+              assert len(entries) >= 480, 'V229-Release unvollständig'
+              for e in entries:
+                  parts = PurePosixPath(e.filename).parts
+                  assert parts and parts[0] == 'Alphadog_Manager_v6.25.229'
+                  assert '..' not in parts and not e.filename.startswith(('/', '\\'))
+                  assert not stat.S_ISLNK((e.external_attr >> 16) & 0o177777)
+              zipfile.extractall(stage)
+          root = stage/'Alphadog_Manager_v6.25.229'
+          expected_old = {
+              'UPDATE.pyw': '7f4612736b1b60cdb9fe7b2da262aa2ab635af42d2811c5b652f693cc1a716ea',
+              'src/app.py': 'fab7703d07819e8c0e18c9a3c6e2d8fde7394b834d63725e7612dffab65e167e',
+              'APP_INFO.txt': 'cb3ecffae2fe042b1ae1a3b0f05b49b713d06278162a4900e8ef7626df14a1cd',
+          }
+          for name, digest in expected_old.items():
+              assert hashlib.sha256((root/name).read_bytes()).hexdigest() == digest, 'Unerwartete V229-Quelldatei: '+name
+
+          subprocess.run(['patch', '-p1','--batch','--fuzz=0','-i',str(patchfile)], cwd=root, check=True)
+          expected_new = {
+              'UPDATE.pyw': '700f673f1ce36de1b44ea0607b24c30d00a820a8705a6a328def7d09fd605489',
+              'src/app.py': '0c4766814d30406839a0985d6d6a40a8f649a1ca9834f9782a724fdbbcff758c',
+              'APP_INFO.txt': '541bc52f40c02fdc66a2e41e975c645a5718027bdb53751264c3dfa2029958fa',
+          }
+          for name, digest in expected_new.items():
+              assert hashlib.sha256((root/name).read_bytes()).hexdigest() == digest, 'V230-Zielcode falsch: '+name
+          assert 'V6.25.230_WINDOWS_UPDATE_ZUGRIFF.md' in [p.name for p in (root/'docs/releases').glob('*.md')]
+
+          # Test Windows lock and rollback without tkinter or external accounts.
+          source = (root/'UPDATE.pyw').read_text(encoding='utf-8')
+          parsed = ast.parse(source)
+          nodes = [n for n in parsed.body if isinstance(n,ast.FunctionDef) and n.name in
+                   {'_replace_program_file','backup_and_install','rollback_files','iter_payload'}]
+          namespace = {
+              'Path': Path, 'os':os, 'shutil':shutil, 'time':time, 'stat':stat,
+              'json':json, 'ui_progress': lambda *args:None, '_is_admin':lambda:False,
+              'ALLOWED_DIRS':{'src','docs'},
+              'ALLOWED_TOP_FILES':{'INSTALLIEREN.pyw','UPDATE.pyw'},
+              'LEGACY_ROOT_DOCUMENTATION':set(),
+          }
+          exec(compile(ast.Module(body=nodes,type_ignores=[]),'<updater-functions>','exec'),namespace)
+          with tempfile.TemporaryDirectory() as td:
+              work = Path(td)
+              installed = work/'installed'
+              source_dir = work/'source'
+              for x in (installed,source_dir):
+                  (x/'src').mkdir(parents=True)
+                  (x/'docs').mkdir()
+                  for name in ('INSTALLIEREN.pyw','UPDATE.pyw','src/app.py'):
+                      (x/name).write_text(('OLD' if x==installed else 'NEW')+name)
+              namespace['BASE'] = installed
+              native_replace = os.replace
+              attempts = [0]
+              def locked_once(src,dest):
+                  if Path(dest).name == 'INSTALLIEREN.pyw' and attempts[0] == 0:
+                      attempts[0] += 1
+                      raise PermissionError(13,'Test: kurzfristige Datei-Sperre',str(dest))
+                  return native_replace(src,dest)
+              os.replace = locked_once
+              try:
+                  new_files = []
+                  namespace['backup_and_install'](source_dir,work/'backup',new_files)
+                  assert attempts[0] == 1
+                  assert (installed/'INSTALLIEREN.pyw').read_text() == 'NEWINSTALLIEREN.pyw'
+              finally:
+                  os.replace = native_replace
+              for name in ('INSTALLIEREN.pyw','UPDATE.pyw','src/app.py'):
+                  (installed/name).write_text('OLD'+name)
+              def locked_permanently(src,dest):
+                  if Path(dest).name == 'UPDATE.pyw':
+                      raise PermissionError(13,'Test: dauerhafte Datei-Sperre',str(dest))
+                  return native_replace(src,dest)
+              class FastTime:
+                  @staticmethod
+                  def sleep(seconds): pass
+              namespace['time'] = FastTime()
+              os.replace = locked_permanently
+              try:
+                  new_files = []
+                  try:
+                      namespace['backup_and_install'](source_dir,work/'backup2',new_files)
+                      raise AssertionError('Permanente Datei-Sperre wurde ignoriert')
+                  except RuntimeError as err:
+                      assert 'Windows sperrt' in str(err)
+                  assert (work/'backup2/manifest.json').is_file()
+              finally:
+                  os.replace = native_replace
+              namespace['rollback_files'](work/'backup2',new_files)
+              for name in ('INSTALLIEREN.pyw','UPDATE.pyw','src/app.py'):
+                  assert (installed/name).read_text() == 'OLD'+name, 'Rollback nicht vollständig: '+name
+          print('Updater-Regressionsfälle bestanden: temporäre Sperre und vollständiger Rollback')
+
+          # Keine Nutzerdaten, Datenbanken oder Secrets im öffentlichen Update.
+          for rel in ('bootstrap/zonify_orders_bootstrap.csv',
+                      'bootstrap/zonify_transactions_bootstrap.csv',
+                      'data/products_export.csv'):
+              (root/rel).unlink(missing_ok=True)
+          (root/'data').mkdir(exist_ok=True)
+          (root/'bootstrap').mkdir(exist_ok=True)
+          for cache in root.rglob('__pycache__'):
+              shutil.rmtree(cache,ignore_errors=True)
+          for f in root.rglob('*.pyc'):
+              f.unlink(missing_ok=True)
+          forbidden={'.db','.sqlite','.sqlite3','.pem','.pfx','.key','.pyc','.pyo'}
+          count=0
+          for f in root.rglob('*'):
+              if not f.is_file():
+                  continue
+              assert f.suffix.casefold() not in forbidden and not f.name.lower().startswith('.env'), 'Private Datei: '+str(f)
+              if f.suffix.casefold() in {'.py','.pyw'}:
+                  ast.parse(f.read_text(encoding='utf-8-sig'),filename=str(f))
+                  count+=1
+          assert count > 150, 'Unvollständiger Quellcode'
+          assert (root/'INSTALLIEREN.pyw').is_file()
+          assert 'APP_VERSION = "6.25.230"' in (root/'src/app.py').read_text(encoding='utf-8')
+          assert 'Version 6.25.230' in (root/'APP_INFO.txt').read_text(encoding='utf-8')
+          newroot=stage/'Alphadog_Manager_v6.25.230'
+          root.rename(newroot)
+          dist=Path('dist')
+          dist.mkdir()
+          output=dist/'Alphadog_Manager_v6.25.230.zip'
+          with ZipFile(output,'w',ZIP_DEFLATED,compresslevel=6) as z:
+              for f in sorted(newroot.rglob('*')):
+                  if f.is_file():
+                      z.write(f,f.relative_to(stage).as_posix())
+          with ZipFile(output) as z:
+              assert z.testzip() is None and len(z.namelist())>=480
+              assert all(n.startswith('Alphadog_Manager_v6.25.230/') for n in z.namelist())
+          digest=hashlib.sha256(output.read_bytes()).hexdigest()
+          (dist/(output.name+'.sha256')).write_text(f'{digest}  {output.name}\n',encoding='ascii')
+          print('V230 Komplettpaket erfolgreich: ZIP-Dateien',len(ZipFile(output).namelist()),'SHA-256',digest)
+          PY
+
+      - name: V230 im Launcher-Update-Repository veröffentlichen
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo 'UPDATE_REPO_TOKEN fehlt'; exit 1; }
+          REPO='AlphadogNutrition/Alphadog-Updates'
+          TAG='v6.25.230'
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo 'V230 existiert bereits – kein Überschreiben.'
+            exit 1
+          fi
+          gh release create "$TAG" \
+            dist/Alphadog_Manager_v6.25.230.zip \
+            dist/Alphadog_Manager_v6.25.230.zip.sha256 \
+            --repo "$REPO" \
+            --title "Alphadog Manager V230 (6.25.230)" \
+            --notes "Vollständiges Alphadog-Launcher-Update aus V229. Windows-Installationen in Program Files verlangen künftig vor dem Kopieren Administratorrechte. Dateisperren werden erneut versucht und das komplette Rollback-Manifest wird vor Änderungen gesichert. SHA-256 und Rücksetztests. Falls der bisherige V229-Updater WinError 5 meldet, einmalig Alphadog als Administrator ausführen oder die komplette V230 manuell installieren. Keine Änderung an Buchhaltung oder Rechnungen."
